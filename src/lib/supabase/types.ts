@@ -43,6 +43,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       projects: {
         Row: {
@@ -93,6 +94,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       changelog_entries: {
         Row: {
@@ -131,6 +133,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       changelog_items: {
         Row: {
@@ -163,6 +166,7 @@ export interface Database {
           sort_order?: number;
           created_at?: string;
         };
+        Relationships: [];
       };
       subscribers: {
         Row: {
@@ -189,6 +193,7 @@ export interface Database {
           token?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
       webhook_events: {
         Row: {
@@ -212,8 +217,11 @@ export interface Database {
           payload?: unknown;
           processed_at?: string;
         };
+        Relationships: [];
       };
     };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
     Enums: {
       plan: Plan;
       git_provider: GitProvider;
