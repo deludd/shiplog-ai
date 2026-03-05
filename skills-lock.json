@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "skills": {
+    "chargebee-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "cf3f57f54bdf485b271e33de0b8c5b52c1818905cabc872f0e0d7e352d55d03e"
+    },
+    "clerk-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "8daf882660b1257a763cb5fae9d3be2355dd949409f163ba2ea3c37dafc59329"
+    },
+    "cursor-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "55b080b7f16e2dbe4cc9171d60e4100c17fc01af1689532b7d7e39c9def422bd"
+    },
+    "deepgram-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "348d65926151dd72f86cfe45483bd9ad3d9986f25c11d0c9c336880419f52b22"
+    },
+    "e2e-studio-tests": {
+      "source": "supabase/supabase",
+      "sourceType": "github",
+      "computedHash": "061295414eaaa53eaf96e29866bfafdafa7bbec34fc5228261146df89434bb19"
+    },
+    "elevenlabs-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "18332cf71d63d63d897b86c9a5b4cc56cfefe04ccb5ae742f1c0def4ed4e9175"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "computedHash": "063a0e6448123cd359ad0044cc46b0e490cc7964d45ef4bb9fd842bd2ffbca67"
+    },
+    "fusionauth-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "3f952025ff906fe39acb83d8a410edad8dbc509353addfe53e9c6d8267a70b8d"
+    },
+    "github-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "0ba535c122c5e218e125b08f639154aec22b826dba28e48c3b9b6c53d2d41b8c"
+    },
+    "gitlab-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "8c25a395d4beb5cce5d5c6b6032f83ff55679160db84f5e7b3f2c181c2600301"
+    },
+    "hookdeck-event-gateway": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "8a43f2af607a3a58ad64d02a9d1a6b466ad97722624701e245609c065143c98b"
+    },
+    "hookdeck-event-gateway-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "0fd4eca21c141712ad05edba1b99e1c0563a235d5dd144045bf743103b5072e2"
+    },
+    "openai-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "0b37209b825af796dba02616db866d4146be735605f3463ce11ecf12de3ddc57"
+    },
+    "outpost": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "e1ac65792245538fc97b1d7640744603cec4df08395f145b72cd362486fecd24"
+    },
+    "paddle-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "0addf7b7ee807fb712cedad6859bf5f341b4c41d36644d5d2d8e725e3838b6d5"
+    },
+    "postmark-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "5497e66e831265caa791a340ff958f77207fe5c2be222ce882b7efc056befd1f"
+    },
+    "replicate-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "f727b81a35ea5b3f583f3fa1a82db8c46d9867f4d3fd92717f5edb6cb7f1fd94"
+    },
+    "resend-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "bc2ae9535c5c9762a39fcbc72a886445e3f95c75944ae038c98103e39904cb3e"
+    },
+    "sendgrid-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "1f2ceada612f80b64a6015f865ca97b9dc07c2033e772f2bcd39db7d3b596fbf"
+    },
+    "shopify-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "e91d03fc98ebfd8e3db63ca8e23e3147ffb504db6c5129d4e415d04076988386"
+    },
+    "stripe-best-practices": {
+      "source": "stripe/agent-toolkit",
+      "sourceType": "github",
+      "computedHash": "91b23c09854900c0ed1e85a8a3856b4a7294af2076f20b2cf9ca97f6f21dcb7b"
+    },
+    "stripe-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "562d314bd4dc0c2bc7591c1e5e2a709403997fde9d1e214262bfc7d668c79ee4"
+    },
+    "studio-testing": {
+      "source": "supabase/supabase",
+      "sourceType": "github",
+      "computedHash": "d3a863d97064d2f2046cfee1d79e7203b61c826d2f8d01c8765e304091863b4d"
+    },
+    "telemetry-standards": {
+      "source": "supabase/supabase",
+      "sourceType": "github",
+      "computedHash": "f6dbe95291c8fd2f0975ba92e2c3076a1fada07a5f69b9b2b2f78c9ea481e9af"
+    },
+    "upgrade-stripe": {
+      "source": "stripe/agent-toolkit",
+      "sourceType": "github",
+      "computedHash": "83b0068e099b50bd71febd20373e13dc55b2b20cf6daaf36f45089e2fd7c92bb"
+    },
+    "vercel-composition-patterns": {
+      "source": "supabase/supabase",
+      "sourceType": "github",
+      "computedHash": "1aa8cc5a812ffcb991f8d9528d2aefc85158cddfdf3c4a810c597f0c9c7bfc89"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "computedHash": "3462ec83f862abb2d532953df33a4dbf87f4616849da5d4b5cc7c13601aaf997"
+    },
+    "vercel-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "6127a03eabadc123bae37d8ff9f537103ede06295e55f3cf7e62ef096df842c8"
+    },
+    "vitest": {
+      "source": "supabase/supabase",
+      "sourceType": "github",
+      "computedHash": "669c7275f7e1379b06b2bcfa593603aead4c983b951c7e8edbc09640aa38d0a1"
+    },
+    "web-design-guidelines": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "computedHash": "a6a44d5498f7e8f68289902f3dedfc6f38ae0cee1e96527c80724cf27f727c2a"
+    },
+    "webflow-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "b0c708f95942620c292875a79ccd705810f429d71ca3c4e9883e978e68eefc32"
+    },
+    "webhook-handler-patterns": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "512aef08d8e024d31b09b118745e80bd575c40e3435be94e810c20cbb7dd282d"
+    },
+    "woocommerce-webhooks": {
+      "source": "hookdeck/webhook-skills",
+      "sourceType": "github",
+      "computedHash": "36517c4a19f2409b9e397b3f9969f403aaaf39f59a7ab59cc49b5e09781cd9d7"
+    }
+  }
+}
