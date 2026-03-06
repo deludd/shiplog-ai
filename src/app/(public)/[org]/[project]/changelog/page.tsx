@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import Link from "next/link";
 import { Timeline } from "@/components/changelog/timeline";
 import { SubscribeForm } from "@/components/changelog/subscribe-form";
-import { Separator } from "@/components/ui/separator";
 import type { Database } from "@/lib/supabase/types";
 
 type Project = Database["public"]["Tables"]["projects"]["Row"];
@@ -90,9 +90,9 @@ export default async function PublicChangelogPage({
       <footer className="border-t">
         <div className="mx-auto max-w-3xl px-4 py-4 text-center text-sm text-muted-foreground">
           Powered by{" "}
-          <a href="/" className="font-medium underline underline-offset-4">
+          <Link href="/" className="font-medium underline underline-offset-4">
             ShipLog AI
-          </a>
+          </Link>
         </div>
       </footer>
     </div>
