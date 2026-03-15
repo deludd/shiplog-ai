@@ -10,12 +10,15 @@ type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 const generateSchema = z.object({
   projectId: z.uuid(),
+  branch: z.string().optional(),
+  since: z.string().optional(),
+  until: z.string().optional(),
 });
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { projectId } = generateSchema.parse(body);
+    const { projectId, branch, since, until } = generateSchema.parse(body);
 
     const supabase = await createClient();
     const {
@@ -25,6 +28,10 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Get provider token from session as fallback
+    const { data: { session } } = await supabase.auth.getSession();
+    const providerToken = session?.provider_token ?? "";
 
     // Get project
     const projectResult = await supabase
@@ -67,18 +74,25 @@ export async function POST(request: Request) {
     // Fetch commits and PRs from git provider
     const gitProvider = createGitProvider(
       project.git_provider,
-      project.git_access_token ?? ""
+      project.git_access_token || providerToken
     );
 
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    // Determine date range
+    let sinceDate = since;
+    if (!sinceDate) {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      sinceDate = thirtyDaysAgo.toISOString();
+    }
 
     const [commits, pullRequests] = await Promise.all([
       gitProvider.getCommits(
         project.repo_full_name,
-        thirtyDaysAgo.toISOString()
+        sinceDate,
+        until,
+        branch
       ),
-      gitProvider.getPullRequests(project.repo_full_name, "merged"),
+      gitProvider.getPullRequests(project.repo_full_name, "merged", branch),
     ]);
 
     // Generate changelog with AI

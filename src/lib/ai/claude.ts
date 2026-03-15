@@ -22,5 +22,11 @@ export async function generateWithClaude(
     throw new Error("No text response from Claude");
   }
 
-  return JSON.parse(textBlock.text) as ChangelogResult;
+  // Strip markdown code fences if present
+  let text = textBlock.text.trim();
+  if (text.startsWith("```")) {
+    text = text.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
+  }
+
+  return JSON.parse(text) as ChangelogResult;
 }

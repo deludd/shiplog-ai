@@ -1,14 +1,14 @@
 import { Octokit } from "@octokit/rest";
-import type { IGitProvider, GitRepo, GitCommit, GitPR } from "./types";
+import type { IGitProvider, GitRepo, GitCommit, GitPR, GitTag } from "./types";
 
 export class GitHubProvider implements IGitProvider {
   private octokit: Octokit;
 
   constructor(accessToken: string) {
-    this.octokit = new Octokit({ auth: accessToken });
+    this.octokit = new Octokit({ auth: accessToken || undefined });
   }
 
-  async listRepos(): Promise<GitRepo[]> {
+  async listRepos(_org?: string): Promise<GitRepo[]> {
     const { data } = await this.octokit.repos.listForAuthenticatedUser({
       sort: "updated",
       per_page: 100,
@@ -24,10 +24,46 @@ export class GitHubProvider implements IGitProvider {
     }));
   }
 
+  async listBranches(repoFullName: string): Promise<string[]> {
+    const [owner, repo] = repoFullName.split("/");
+    const { data } = await this.octokit.repos.listBranches({
+      owner,
+      repo,
+      per_page: 100,
+    });
+    return data.map((b) => b.name);
+  }
+
+  async listTags(repoFullName: string): Promise<GitTag[]> {
+    const [owner, repo] = repoFullName.split("/");
+    const { data } = await this.octokit.repos.listTags({
+      owner,
+      repo,
+      per_page: 50,
+    });
+
+    const tags: GitTag[] = [];
+    for (const tag of data) {
+      // Get the commit date for this tag
+      const { data: commitData } = await this.octokit.repos.getCommit({
+        owner,
+        repo,
+        ref: tag.commit.sha,
+      });
+      tags.push({
+        name: tag.name,
+        date: commitData.commit.committer?.date ?? "",
+        sha: tag.commit.sha,
+      });
+    }
+    return tags;
+  }
+
   async getCommits(
     repoFullName: string,
     since?: string,
-    until?: string
+    until?: string,
+    branch?: string
   ): Promise<GitCommit[]> {
     const [owner, repo] = repoFullName.split("/");
     const { data } = await this.octokit.repos.listCommits({
@@ -35,6 +71,7 @@ export class GitHubProvider implements IGitProvider {
       repo,
       since,
       until,
+      sha: branch,
       per_page: 100,
     });
 
@@ -49,7 +86,8 @@ export class GitHubProvider implements IGitProvider {
 
   async getPullRequests(
     repoFullName: string,
-    state: "merged" | "closed" | "open" = "merged"
+    state: "merged" | "closed" | "open" = "merged",
+    targetBranch?: string
   ): Promise<GitPR[]> {
     const [owner, repo] = repoFullName.split("/");
     const ghState = state === "merged" ? "closed" : state;
@@ -58,6 +96,7 @@ export class GitHubProvider implements IGitProvider {
       owner,
       repo,
       state: ghState,
+      base: targetBranch,
       sort: "updated",
       direction: "desc",
       per_page: 50,

@@ -1,4 +1,4 @@
-import type { IGitProvider, GitRepo, GitCommit, GitPR } from "./types";
+import type { IGitProvider, GitRepo, GitCommit, GitPR, GitTag } from "./types";
 
 const API_VERSION = "7.1";
 
@@ -35,18 +35,106 @@ export class AzureDevOpsProvider implements IGitProvider {
     return { org: parts[0], project: parts[1], repo: parts[2] };
   }
 
-  async listRepos(): Promise<GitRepo[]> {
-    // Azure DevOps requires knowing the org. We extract it from a profile call.
-    // For now, this requires the org to be passed differently or repos pre-configured.
-    throw new Error(
-      "listRepos requires organization context. Use project-level API."
-    );
+  async listRepos(org?: string): Promise<GitRepo[]> {
+    if (!org) {
+      throw new Error("Azure DevOps requires an organization name");
+    }
+
+    const projectsUrl = `https://dev.azure.com/${org}/_apis/projects?api-version=${API_VERSION}`;
+    const projectsRes = await fetch(projectsUrl, { headers: this.headers() });
+    if (!projectsRes.ok) {
+      throw new Error(`Azure DevOps API error: ${projectsRes.status}`);
+    }
+    const projectsData = (await projectsRes.json()) as AzureDevOpsResponse<{
+      id: string;
+      name: string;
+    }>;
+
+    const repos: GitRepo[] = [];
+    for (const project of projectsData.value) {
+      const reposUrl = `https://dev.azure.com/${org}/${project.name}/_apis/git/repositories?api-version=${API_VERSION}`;
+      const reposRes = await fetch(reposUrl, { headers: this.headers() });
+      if (!reposRes.ok) continue;
+
+      const reposData = (await reposRes.json()) as AzureDevOpsResponse<{
+        id: string;
+        name: string;
+        defaultBranch?: string;
+        webUrl: string;
+        project: { name: string };
+      }>;
+
+      for (const repo of reposData.value) {
+        repos.push({
+          id: repo.id,
+          fullName: `${org}/${repo.project.name}/${repo.name}`,
+          name: repo.name,
+          defaultBranch: repo.defaultBranch?.replace("refs/heads/", "") ?? "main",
+          isPrivate: true,
+          url: repo.webUrl,
+        });
+      }
+    }
+
+    return repos;
+  }
+
+  async listBranches(repoFullName: string): Promise<string[]> {
+    const { org, project, repo } = this.parseRepoPath(repoFullName);
+    const url = `https://dev.azure.com/${org}/${project}/_apis/git/repositories/${repo}/refs?filter=heads/&api-version=${API_VERSION}`;
+    const response = await fetch(url, { headers: this.headers() });
+
+    if (!response.ok) {
+      throw new Error(`Azure DevOps API error: ${response.status}`);
+    }
+
+    const data = (await response.json()) as AzureDevOpsResponse<{
+      name: string;
+    }>;
+
+    return data.value.map((ref) => ref.name.replace("refs/heads/", ""));
+  }
+
+  async listTags(repoFullName: string): Promise<GitTag[]> {
+    const { org, project, repo } = this.parseRepoPath(repoFullName);
+    const url = `https://dev.azure.com/${org}/${project}/_apis/git/repositories/${repo}/refs?filter=tags/&api-version=${API_VERSION}`;
+    const response = await fetch(url, { headers: this.headers() });
+
+    if (!response.ok) {
+      throw new Error(`Azure DevOps API error: ${response.status}`);
+    }
+
+    const data = (await response.json()) as AzureDevOpsResponse<{
+      name: string;
+      objectId: string;
+      peeledObjectId?: string;
+    }>;
+
+    // Get commit details for each tag to retrieve date
+    const tags: GitTag[] = [];
+    for (const ref of data.value) {
+      const commitSha = ref.peeledObjectId ?? ref.objectId;
+      const commitUrl = `https://dev.azure.com/${org}/${project}/_apis/git/repositories/${repo}/commits/${commitSha}?api-version=${API_VERSION}`;
+      const commitRes = await fetch(commitUrl, { headers: this.headers() });
+      const commitDate = commitRes.ok
+        ? ((await commitRes.json()) as { author: { date: string } }).author.date
+        : "";
+
+      tags.push({
+        name: ref.name.replace("refs/tags/", ""),
+        date: commitDate,
+        sha: commitSha,
+      });
+    }
+
+    return tags;
   }
 
   async getCommits(
     repoFullName: string,
     since?: string,
-    until?: string
+    until?: string,
+    branch?: string
   ): Promise<GitCommit[]> {
     const { org, project, repo } = this.parseRepoPath(repoFullName);
     const params = new URLSearchParams({
@@ -55,6 +143,7 @@ export class AzureDevOpsProvider implements IGitProvider {
     });
     if (since) params.set("searchCriteria.fromDate", since);
     if (until) params.set("searchCriteria.toDate", until);
+    if (branch) params.set("searchCriteria.itemVersion.version", branch);
 
     const url = `https://dev.azure.com/${org}/${project}/_apis/git/repositories/${repo}/commits?${params}`;
     const response = await fetch(url, { headers: this.headers() });
@@ -81,7 +170,8 @@ export class AzureDevOpsProvider implements IGitProvider {
 
   async getPullRequests(
     repoFullName: string,
-    state: "merged" | "closed" | "open" = "merged"
+    state: "merged" | "closed" | "open" = "merged",
+    targetBranch?: string
   ): Promise<GitPR[]> {
     const { org, project, repo } = this.parseRepoPath(repoFullName);
     const statusMap = {
@@ -95,6 +185,9 @@ export class AzureDevOpsProvider implements IGitProvider {
       "searchCriteria.status": statusMap[state],
       "$top": "50",
     });
+    if (targetBranch) {
+      params.set("searchCriteria.targetRefName", `refs/heads/${targetBranch}`);
+    }
 
     const url = `https://dev.azure.com/${org}/${project}/_apis/git/repositories/${repo}/pullrequests?${params}`;
     const response = await fetch(url, { headers: this.headers() });
